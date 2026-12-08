@@ -1,0 +1,53 @@
+@baseUrl = https://localhost:7150
+@xsrfToken = REEMPLAZA_CON_EL_VALOR_DE_csrfToken
+
+### 1. Obtener token CSRF/XSRF (200 OK)
+GET {{baseUrl}}/api/auth/csrf-token
+Accept: application/json
+
+### 2. Registrar nuevo usuario (201 Created)
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+X-XSRF-TOKEN: {{xsrfToken}}
+
+{
+  "fullName": "Cristian Mendoza",
+  "email": "cris@ejemplo.com",
+  "password": "Password123!",
+  "role": "User"
+}
+
+### 3. Iniciar sesión (200 OK - regenera sesión y emite cookie HttpOnly)
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+X-XSRF-TOKEN: {{xsrfToken}}
+
+{
+  "email": "cris@ejemplo.com",
+  "password": "Password123!"
+}
+
+### 4. Validar sesión actual desde cookie HttpOnly (200 OK / 401 Unauthorized)
+GET {{baseUrl}}/api/auth/me
+Accept: application/json
+
+### 5. Acceder al panel protegido (200 OK / 401 Unauthorized)
+GET {{baseUrl}}/api/protected/dashboard
+Accept: application/json
+
+### 6. Acceder al recurso Admin como User (403 Forbidden) o Admin (200 OK)
+GET {{baseUrl}}/api/protected/admin
+Accept: application/json
+
+### 7. Intento de login sin token CSRF (403 Forbidden)
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "cris@ejemplo.com",
+  "password": "Password123!"
+}
+
+### 8. Cerrar sesión y limpiar cookie (200 OK)
+POST {{baseUrl}}/api/auth/logout
+X-XSRF-TOKEN: {{xsrfToken}}

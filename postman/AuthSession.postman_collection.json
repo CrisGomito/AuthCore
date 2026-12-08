@@ -1,0 +1,91 @@
+{
+  "info": {
+    "name": "Semana 6 - Tarea 1 (AuthSession .NET 10 + Angular 22)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "https://localhost:7150" },
+    { "key": "xsrfToken", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Obtener Token CSRF (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "const body = pm.response.json();",
+              "pm.collectionVariables.set('xsrfToken', body.csrfToken);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/auth/csrf-token"
+      }
+    },
+    {
+      "name": "2. Registrar Usuario (201)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-XSRF-TOKEN", "value": "{{xsrfToken}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"fullName\": \"Cristian Mendoza\",\n  \"email\": \"cris@ejemplo.com\",\n  \"password\": \"Password123!\",\n  \"role\": \"User\"\n}"
+        },
+        "url": "{{baseUrl}}/api/auth/register"
+      }
+    },
+    {
+      "name": "3. Login con Regeneración de Sesión (200)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-XSRF-TOKEN", "value": "{{xsrfToken}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"cris@ejemplo.com\",\n  \"password\": \"Password123!\"\n}"
+        },
+        "url": "{{baseUrl}}/api/auth/login"
+      }
+    },
+    {
+      "name": "4. Validar Sesión /me (200)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/auth/me"
+      }
+    },
+    {
+      "name": "5. Recurso Protegido Dashboard (200)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/protected/dashboard"
+      }
+    },
+    {
+      "name": "6. Recurso Admin como User (403 Forbidden)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/protected/admin"
+      }
+    },
+    {
+      "name": "7. Logout y Limpieza de Cookie (200)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "X-XSRF-TOKEN", "value": "{{xsrfToken}}" }],
+        "url": "{{baseUrl}}/api/auth/logout"
+      }
+    }
+  ]
+}

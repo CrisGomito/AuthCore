@@ -1,0 +1,16 @@
+{
+  "Logging": {
+    "LogLevel": {
+      "Default": "Information",
+      "Microsoft.AspNetCore": "Information"
+    }
+  },
+  "ConnectionStrings": {
+    "cn": "Server=.\\SQLEXPRESS;Database=AuthSessionDb;User Id=TU_USUARIO_SQL;Password=TU_PASSWORD_SQL;TrustServerCertificate=True;MultipleActiveResultSets=true"
+  },
+  "SeedAdmin": {
+    "FullName": "Administrador Sistema",
+    "Email": "admin@authsession.local",
+    "Password": "CHANGE_ME_VIA_USER_SECRETS"
+  }
+}
